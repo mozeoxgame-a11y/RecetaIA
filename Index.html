@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecetaIA · Recetas con lo que tienes en casa</title>
+<meta name="description" content="Escribe un plato o los ingredientes de tu nevera y encuentra la receta con cantidades, tiempos y pasos claros.">
+<style>
+:root{--bg:#F5F7F1;--card:#fff;--ink:#1D2A22;--mut:#566559;--g:#2E4B3C;--on:#fff;--y:#F2B33D;--line:#DCE3D8}
+@media(prefers-color-scheme:dark){:root{--bg:#141B16;--card:#1E2822;--ink:#EEF2EA;--mut:#A3B1A7;--g:#8DC3A0;--on:#10170F;--line:#2F3D34}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{font:700 22px Georgia,serif;color:var(--ink);text-decoration:none}
+nav a{color:var(--ink);text-decoration:none;margin-left:18px;font-weight:600}
+.hero{background:var(--g);color:var(--on);padding:44px 0 90px}
+.hero h1{font-size:clamp(32px,6vw,52px);max-width:14ch}
+.hero p{max-width:46ch;margin:14px 0 0;font-size:18px;opacity:.92}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:-56px;display:grid;gap:18px}
+@media(min-width:760px){.panel{grid-template-columns:1fr 1fr}.panel .full{grid-column:1/-1}}
+label,.lb{font-weight:700;display:block;margin-bottom:6px}
+input[type=search],input[type=text]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--g);color:var(--on);border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 13px;cursor:pointer}
+.chip.on,.seg button.on{background:var(--y);border-color:var(--y);color:#1D2A22;font-weight:700}
+.seg button{border:1.5px solid var(--line);background:var(--bg);padding:9px 16px;cursor:pointer}
+.seg{display:flex}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+section{padding:34px 0 6px}
+section>.wrap>h2,.head h2{font-size:28px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.card{display:block;text-align:left;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;width:100%}
+.card:hover{border-color:var(--g)}
+.ph{display:flex;align-items:center;justify-content:center;font-size:56px;background:linear-gradient(135deg,#E8EFE2,#F6E7C1) center/cover no-repeat;aspect-ratio:4/3;width:100%}
+.ph.on span{display:none}
+.cb{display:block;padding:12px 14px 14px}
+.cb strong{display:block;font:700 19px/1.2 Georgia,serif}
+.m{color:var(--mut);font-size:14px;margin:4px 0 0}
+.day{display:grid;gap:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+@media(min-width:700px){.day{grid-template-columns:1fr 1fr}}
+.day .ph{aspect-ratio:16/10;height:100%}
+.day .tx{padding:22px;display:flex;flex-direction:column;justify-content:center;gap:10px;align-items:flex-start}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:26px;color:var(--mut);text-align:center}
+.tabs{display:flex;gap:8px}
+dialog{border:0;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 24px);max-height:92vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog .ph{aspect-ratio:16/10;border-radius:0}
+.pad{padding:20px 22px 24px}
+.pad h2{font-size:30px}.pad h3{font-size:20px;margin:20px 0 8px}
+.pad li{margin:5px 0}
+.x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+footer{padding:34px 0 50px;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="#">RecetaIA</a><nav><a href="#cocina">Cocina</a><a href="#recetario">Mi recetario</a></nav></div></header>
+
+<div class="hero"><div class="wrap">
+<h1>¿Qué tienes en tu cocina?</h1>
+<p>Escribe un plato o los ingredientes que te quedan en la nevera. Te enseñamos la foto, las cantidades, los tiempos y los pasos.</p>
+</div></div>
+
+<main class="wrap" id="cocina">
+<div class="panel">
+ <div class="full"><label for="q">Buscar un plato</label><input id="q" type="search" placeholder="Por ejemplo: tortilla, paella, gazpacho"></div>
+ <form id="pf"><label for="pi">Mi despensa</label>
+  <div class="row"><input id="pi" type="text" placeholder="Añade un ingrediente" style="flex:1;min-width:0"><button class="btn" type="submit">Añadir</button></div>
+  <div class="row" id="chips" style="margin-top:10px"></div>
+  <div class="row" id="sug" style="margin-top:8px"></div></form>
+ <div><span class="lb">Tiempo disponible</span>
+  <div class="seg" id="seg"><button data-t="15" type="button">15 min</button><button data-t="30" type="button">30 min</button><button data-t="999" type="button" class="on">Completa</button></div>
+  <p class="hint">Los ingredientes de tu despensa suben arriba las recetas que mejor encajan.</p></div>
+</div>
+
+<section><div class="head"><h2>Plato del día</h2></div><div class="day" id="day"></div></section>
+
+<section><div class="head"><h2 id="rt">Recetas para ti</h2><span class="m" id="cnt"></span></div><div class="grid" id="res"></div></section>
+
+<section id="recetario"><div class="head"><h2>Mi recetario</h2><div class="tabs" id="tabs"><button class="chip on" data-k="guardada">Guardadas</button><button class="chip" data-k="hecha">Hechas</button></div></div><div class="grid" id="mine"></div></section>
+</main>
+
+<footer><div class="wrap">RecetaIA · Recetas de ejemplo para cocinar en casa. Fotos de Wikipedia (Wikimedia Commons).</div></footer>
+
+<dialog id="dlg"><button class="x" id="cl" aria-label="Cerrar">✕</button><div id="in"></div></dialog>
+
+<script>
+const D=[
+{n:"Tortilla de patatas",w:"Tortilla de patatas",e:"🥔",t:40,k:["patata","huevo","cebolla"],i:["4 patatas medianas","5 huevos","1 cebolla (opcional)","Aceite de oliva y sal"],s:["Pela las patatas y la cebolla y córtalas en láminas finas.","Fríelas a fuego medio en abundante aceite unos 15 minutos, hasta que estén tiernas, y escúrrelas.","Bate los huevos con sal, mezcla con las patatas y deja reposar 5 minutos.","Cuaja la mezcla en una sartén con un poco de aceite, 3 o 4 minutos por lado, dándole la vuelta con un plato."]},
+{n:"Paella de pollo y verduras",w:"Paella",e:"🥘",t:60,k:["arroz","pollo","tomate","judia verde"],i:["300 g de arroz bomba","½ pollo troceado","150 g de judías verdes","1 tomate rallado","Unos 900 ml de caldo caliente","Azafrán, pimentón y sal","Aceite de oliva"],s:["Dora el pollo salpimentado en la paellera con aceite.","Añade las judías y el tomate y sofríe 5 minutos.","Echa el pimentón y el arroz, rehoga 1 minuto y vierte el caldo con el azafrán.","Cuece 10 minutos a fuego fuerte y 8 a fuego suave, sin remover. Deja reposar 5 minutos."]},
+{n:"Gazpacho",w:"Gazpacho",e:"🍅",t:15,k:["tomate","pepino","pimiento","ajo"],i:["1 kg de tomates maduros","½ pepino","1 pimiento verde","1 diente de ajo","50 ml de aceite de oliva","2 cucharadas de vinagre","Sal"],s:["Lava y trocea todas las verduras.","Tritúralas con el aceite, el vinagre y la sal hasta que quede fino.","Cuélalo si quieres una textura más suave.","Enfría en la nevera al menos 2 horas y sirve muy frío."]},
+{n:"Croquetas de jamón",w:"Croqueta",e:"🧆",t:60,k:["jamon","leche","harina","huevo"],i:["100 g de mantequilla","100 g de harina","1 l de leche templada","100 g de jamón picado","Nuez moscada y sal","1 huevo y pan rallado","Aceite para freír"],s:["Derrite la mantequilla, añade el jamón y la harina y cocina 2 minutos.","Vierte la leche poco a poco removiendo 10 minutos, hasta que espese.","Extiende la masa en una fuente y enfría en la nevera unas 4 horas.","Forma las croquetas, pásalas por huevo y pan rallado y fríelas en aceite bien caliente."]},
+{n:"Arroz con pollo",w:"Arroz con pollo",e:"🍗",t:45,k:["arroz","pollo","cebolla","tomate"],i:["300 g de arroz","2 muslos de pollo troceados","1 cebolla","1 tomate rallado","750 ml de caldo","Aceite, sal y pimentón"],s:["Dora el pollo en una cazuela y reserva.","Sofríe la cebolla picada y el tomate 8 minutos.","Añade el arroz y el pimentón, rehoga 1 minuto y vuelve a poner el pollo.","Vierte el caldo caliente y cuece 18 minutos. Reposa 5 minutos."]},
+{n:"Pisto con huevo",w:"Pisto",e:"🍳",t:35,k:["calabacin","pimiento","cebolla","tomate","huevo"],i:["1 calabacín","1 pimiento","1 cebolla","400 g de tomate triturado","2 a 4 huevos","Aceite de oliva, sal y una pizca de azúcar"],s:["Pica la cebolla, el pimiento y el calabacín en cubos pequeños.","Sofríe la cebolla y el pimiento 10 minutos y añade el calabacín.","Agrega el tomate, sal y azúcar y cocina 15 minutos a fuego suave.","Pon un huevo frito o cuajado encima de cada ración."]},
+{n:"Lentejas estofadas",w:"Lentejas",e:"🥣",t:45,k:["lenteja","zanahoria","patata","cebolla","ajo"],i:["250 g de lentejas","1 zanahoria","1 patata","1 cebolla","2 dientes de ajo","1 hoja de laurel","Pimentón, aceite y sal"],s:["Sofríe la cebolla, el ajo y la zanahoria picados 5 minutos.","Añade el pimentón, las lentejas, la patata en trozos y el laurel.","Cubre con agua (unos 3 dedos por encima) y cuece 30 minutos a fuego suave.","Rectifica de sal y deja reposar 5 minutos."]},
+{n:"Pollo al ajillo",w:"Pollo al ajillo",e:"🧄",t:30,k:["pollo","ajo"],i:["600 g de pollo troceado","6 dientes de ajo","100 ml de vino blanco","Perejil, aceite y sal"],s:["Salpimenta el pollo y dóralo en aceite a fuego medio-alto.","Añade los ajos en láminas y dora 1 minuto, sin quemarlos.","Echa el vino y deja que se evapore 2 minutos.","Tapa y cocina 15 minutos a fuego suave. Termina con perejil."]},
+{n:"Espaguetis a la carbonara",w:"Espaguetis a la carbonara",e:"🍝",t:20,k:["pasta espagueti","huevo","queso","panceta bacon"],i:["200 g de espaguetis","100 g de panceta o bacon","2 huevos","50 g de queso parmesano rallado","Pimienta negra"],s:["Cuece la pasta en agua con sal y reserva un vaso del agua.","Dora la panceta en una sartén sin aceite.","Mezcla los huevos con el queso y la pimienta.","Con el fuego apagado, junta pasta, panceta y la mezcla, y añade un poco de agua de cocción. Sin nata."]},
+{n:"Salmorejo",w:"Salmorejo",e:"🍅",t:15,k:["tomate","pan","ajo","huevo","jamon"],i:["1 kg de tomates","200 g de pan del día anterior","1 diente de ajo","100 ml de aceite de oliva","1 cucharada de vinagre y sal","Huevo duro y jamón para servir"],s:["Tritura los tomates y pásalos por un colador.","Añade el pan en trozos y deja que se empape 10 minutos.","Tritura con el ajo, el vinagre y la sal, e incorpora el aceite poco a poco.","Sirve frío con huevo duro y jamón picados por encima."]},
+{n:"Macarrones con tomate",w:"Macarrones",e:"🍝",t:25,k:["pasta macarron","tomate","cebolla","queso"],i:["250 g de macarrones","400 g de tomate triturado","1 cebolla","Queso rallado","Aceite, sal y una pizca de azúcar"],s:["Sofríe la cebolla picada 8 minutos.","Añade el tomate, sal y azúcar y cocina 10 minutos.","Cuece los macarrones según el envase y escúrrelos.","Mézclalos con la salsa y sirve con queso rallado."]},
+{n:"Huevos rotos con patatas",w:"Huevos rotos",e:"🍳",t:25,k:["huevo","patata","jamon"],i:["3 patatas","4 huevos","Unas lonchas de jamón","Aceite de oliva y sal"],s:["Corta las patatas en bastones o rodajas y fríelas a fuego medio hasta que estén doradas.","Fríe los huevos aparte.","Pon los huevos sobre las patatas, rómpelos con el tenedor y añade el jamón."]},
+{n:"Ensaladilla rusa",w:"Ensaladilla rusa",e:"🥗",t:40,k:["patata","zanahoria","huevo","atun","mayonesa"],i:["3 patatas","2 zanahorias","3 huevos","1 lata de atún","150 g de mayonesa","Sal"],s:["Cuece las patatas, las zanahorias y los huevos 20 minutos.","Pélalos y córtalos en dados pequeños.","Mezcla con el atún escurrido y la mayonesa.","Enfría 1 hora antes de servir."]},
+{n:"Tortilla francesa",w:"Tortilla francesa",e:"🍳",t:5,k:["huevo"],i:["2 o 3 huevos","Sal","1 cucharada de aceite"],s:["Bate los huevos con sal.","Echa la mezcla en una sartén con aceite caliente.","Cuaja 1 minuto, dobla por la mitad y sirve."]},
+{n:"Gambas al ajillo",w:"Gambas al ajillo",e:"🍤",t:15,k:["gamba","ajo"],i:["250 g de gambas peladas","4 dientes de ajo","1 guindilla (opcional)","Aceite de oliva y perejil"],s:["Calienta el aceite con los ajos laminados y la guindilla a fuego suave.","Añade las gambas con sal y cocínalas 2 minutos.","Termina con perejil y sirve enseguida con pan."]},
+{n:"Pan con tomate",w:"Pan con tomate",e:"🍞",t:5,k:["pan","tomate","ajo"],i:["4 rebanadas de pan","1 tomate maduro","1 diente de ajo","Aceite de oliva y sal"],s:["Tuesta el pan.","Frota el ajo y después el tomate sobre el pan.","Añade aceite y sal."]}
+];
+const $=s=>document.querySelector(s);
+const N=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+const st=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let pantry=st("pan")||[],saved=st("sv")||{},time=999,tab="guardada";
+const SUG=["Huevos","Tomate","Pollo","Arroz","Patatas","Ajo"];
+
+const cache={};
+function photo(w){return cache[w]||(cache[w]=fetch("https://es.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(w)).then(r=>r.ok?r.json():null).then(j=>j&&j.thumbnail?j.thumbnail.source:null).catch(()=>null))}
+function paint(root,size){root.querySelectorAll(".ph[data-w]").forEach(el=>photo(el.dataset.w).then(u=>{if(!u)return;u=u.replace(/\/\d+px-/,"/"+size+"px-");const im=new Image();im.onload=()=>{el.style.backgroundImage='url("'+u+'")';el.classList.add("on")};im.src=u}))}
+
+const card=(d,i,hv)=>`<button type="button" class="card" data-i="${i}"><span class="ph" data-w="${d.w}"><span>${d.e}</span></span><span class="cb"><strong>${d.n}</strong><span class="m">${d.t} min${hv!=null?` · Tienes ${hv} de ${d.k.length}`:""}${saved[i]?` · ${saved[i]==="hecha"?"Hecha":"Guardada"}`:""}</span></span></button>`;
+
+function match(){
+ const q=N($("#q").value),pn=pantry.map(p=>N(p).replace(/(es|s)$/,"")).filter(p=>p.length>2);
+ return D.map((d,i)=>({d,i,hv:d.k.filter(x=>pn.some(p=>N(x).includes(p))).length}))
+  .filter(o=>o.d.t<=time&&(q?N(o.d.n+" "+o.d.k.join(" ")).includes(q):(!pantry.length||o.hv>0)))
+  .sort((a,b)=>b.hv-a.hv);
+}
+function render(){
+ const r=match(),hasP=pantry.length>0;
+ $("#rt").textContent=($("#q").value||hasP)?"Recetas para ti":"Explorar recetas";
+ $("#cnt").textContent=r.length+(r.length===1?" receta":" recetas");
+ $("#res").innerHTML=r.length?r.map(o=>card(o.d,o.i,hasP?o.hv:null)).join(""):`<div class="empty" style="grid-column:1/-1">No hemos encontrado recetas con esos datos. Prueba con menos ingredientes o con otro tiempo.</div>`;
+ paint($("#res"),330);
+ const m=Object.keys(saved).filter(i=>saved[i]===tab);
+ $("#mine").innerHTML=m.length?m.map(i=>card(D[i],i)).join(""):`<div class="empty" style="grid-column:1/-1">${tab==="guardada"?"Aún no tienes recetas guardadas. Abre un plato y pulsa Guardar.":"Aún no has marcado ninguna receta como hecha."}</div>`;
+ paint($("#mine"),330);
+ $("#chips").innerHTML=pantry.map((p,i)=>`<button type="button" class="chip on" data-p="${i}" aria-label="Quitar ${p}">${p} ✕</button>`).join("");
+ $("#sug").innerHTML=SUG.filter(s=>!pantry.some(p=>N(p)===N(s))).map(s=>`<button type="button" class="chip" data-s="${s}">+ ${s}</button>`).join("");
+ st("pan",pantry);st("sv",saved);
+}
+function addP(v){v=v.trim();if(v&&!pantry.some(p=>N(p)===N(v)))pantry.push(v);render()}
+
+function open(i){
+ const d=D[i],s=saved[i];
+ $("#in").innerHTML=`<span class="ph" data-w="${d.w}"><span>${d.e}</span></span><div class="pad"><h2>${d.n}</h2><p class="m">${d.t} min · cantidades aproximadas para 2 o 3 personas</p><h3>Ingredientes</h3><ul>${d.i.map(x=>`<li>${x}</li>`).join("")}</ul><h3>Pasos</h3><ol>${d.s.map(x=>`<li>${x}</li>`).join("")}</ol><div class="row" style="margin-top:20px"><button class="btn" data-a="g" data-i="${i}">${s?"Quitar de guardadas":"Guardar receta"}</button><button class="btn alt" data-a="h" data-i="${i}">${s==="hecha"?"Ya está hecha":"Marcar como hecha"}</button></div></div>`;
+ paint($("#in"),500);
+ if(!$("#dlg").open)$("#dlg").showModal();
+}
+
+$("#q").addEventListener("input",render);
+$("#pf").addEventListener("submit",e=>{e.preventDefault();addP($("#pi").value);$("#pi").value=""});
+$("#seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;time=+b.dataset.t;document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b));render()});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){pantry.splice(+b.dataset.p,1);render()}});
+$("#sug").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)addP(b.dataset.s)});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.k;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));render()});
+document.addEventListener("click",e=>{
+ const c=e.target.closest(".card,[data-open]");if(c){open(c.dataset.i??c.dataset.open);return}
+ const a=e.target.closest("[data-a]");
+ if(a){const i=a.dataset.i;if(a.dataset.a==="g"){saved[i]?delete saved[i]:saved[i]="guardada"}else saved[i]="hecha";render();open(i)}
+});
+$("#cl").addEventListener("click",()=>$("#dlg").close());
+$("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))$("#dlg").close()});
+
+const dayI=Math.floor(Date.now()/864e5)%D.length,dd=D[dayI];
+$("#day").innerHTML=`<span class="ph" data-w="${dd.w}"><span>${dd.e}</span></span><div class="tx"><h3 style="font-size:26px">${dd.n}</h3><p class="m" style="margin:0">${dd.t} min · Un plato nuevo cada día</p><button class="btn" data-open="${dayI}">Ver la receta</button></div>`;
+paint($("#day"),500);
+render();
+</script>
+</body>
+</html>
